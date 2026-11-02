@@ -367,8 +367,8 @@ subset_lon_max = lonMax + buffer
 # INPUT DIRECTORIES
 # =====================================================================
 
-prcpPath = emearthPath / "prcp" / "NorthAmerica"
-tmeanPath = emearthPath / "tmean" / "NorthAmerica"
+prcpPath = emearthPath / "prcp" / "SouthAmerica"
+tmeanPath = emearthPath / "tmean" / "SouthAmerica"
 
 if not prcpPath.exists():
     raise FileNotFoundError(
@@ -438,7 +438,7 @@ gap_repairs = []
 for year, month in months_to_process:
 
     ym = f"{year}{month:02d}"
-    filename = f"EM_Earth_deterministic_hourly_NorthAmerica_{ym}.nc"
+    filename = f"EM_Earth_deterministic_hourly_SouthAmerica_{ym}.nc"
 
     prcpFile = prcpPath / filename
     tmeanFile = tmeanPath / filename
