@@ -231,9 +231,9 @@ emearthFiles = sorted(
     (
         emearthPath
         / "prcp"
-        / "NorthAmerica"
+        / "SouthAmerica"
     ).glob(
-        "EM_Earth_deterministic_hourly_NorthAmerica_*.nc"
+        "EM_Earth_deterministic_hourly_SouthAmerica_*.nc"
     )
 )
 
@@ -242,7 +242,7 @@ if not emearthFiles:
 
     raise FileNotFoundError(
         "No EM-Earth precipitation files found in:\n"
-        f"{emearthPath / 'prcp' / 'NorthAmerica'}"
+        f"{emearthPath / 'prcp' / 'SouthAmerica'}"
     )
 
 

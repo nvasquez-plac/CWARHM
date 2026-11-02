@@ -125,8 +125,8 @@ for period in months:
     prcp_file = (
         EMEARTH_BASE
         / "prcp"
-        / "NorthAmerica"
-        / f"EM_Earth_deterministic_hourly_NorthAmerica_{yyyymm}.nc"
+        / "SouthAmerica"
+        / f"EM_Earth_deterministic_hourly_SouthAmerica_{yyyymm}.nc"
     )
 
     if not prcp_file.exists():
@@ -145,8 +145,8 @@ for period in months:
     tmean_file = (
         EMEARTH_BASE
         / "tmean"
-        / "NorthAmerica"
-        / f"EM_Earth_deterministic_hourly_NorthAmerica_{yyyymm}.nc"
+        / "SouthAmerica"
+        / f"EM_Earth_deterministic_hourly_SouthAmerica_{yyyymm}.nc"
     )
 
     if not tmean_file.exists():
