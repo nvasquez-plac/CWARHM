@@ -464,8 +464,8 @@ for year, month in months_to_process:
 
     with xr.open_dataset(prcpFile) as ds_prcp_raw, xr.open_dataset(tmeanFile) as ds_tmean_raw:
 
-        ds_prcp = ds_prcp_raw.load()
-        ds_tmean = ds_tmean_raw.load()
+        ds_prcp = ds_prcp_raw.sel(lat=slice(subset_lat_max, subset_lat_min), lon=slice(subset_lon_min, subset_lon_max)).load()
+        ds_tmean = ds_tmean_raw.sel(lat=slice(subset_lat_max, subset_lat_min), lon=slice(subset_lon_min, subset_lon_max)).load()
 
 
         # -------------------------------------------------------------
