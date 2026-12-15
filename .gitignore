@@ -61,4 +61,4 @@ nwam_env_update_*.err
 *_original.sh
 
 # Accidental/temporary topology directory
-5_model_input/mizuRoute/1b_network_topology_file/n/
+5_model_input/mizuRoute/1b_network_topology_file/n/jobSubmission/logs/
