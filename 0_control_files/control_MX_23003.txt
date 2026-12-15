@@ -6,7 +6,7 @@
 # Modeling domain settings
 # =====================================================================
 
-root_path                           | /work/comphyd_lab/share/Data_CAMELS_MX
+root_path                           | /project/6079554/share/camels-mx/nawm_cwarhm_output
 domain_name                         | MX_23003
 
 
@@ -14,7 +14,7 @@ domain_name                         | MX_23003
 # Shapefile settings - SUMMA catchment file
 # =====================================================================
 
-catchment_shp_path                  | /work/comphyd_lab/share/dataset_develop/camels_mx/basin_delineation/outputs/MX_23003/cwarhm_exports/tdx_clipped/shapefiles/catchment
+catchment_shp_path                  | /project/6079554/share/camels-mx/basin_delineation/MX_23003/cwarhm_exports/tdx_clipped/shapefiles/catchment
 catchment_shp_name                  | MX_23003_catchment.shp
 catchment_shp_gruid                 | GRU_ID
 catchment_shp_hruid                 | HRU_ID
@@ -27,7 +27,7 @@ catchment_shp_lon                   | center_lon
 # Shapefile settings - mizuRoute river network file
 # =====================================================================
 
-river_network_shp_path              | /work/comphyd_lab/share/dataset_develop/camels_mx/basin_delineation/outputs/MX_23003/cwarhm_exports/tdx_clipped/shapefiles/river_network
+river_network_shp_path              | /project/6079554/share/camels-mx/basin_delineation/MX_23003/cwarhm_exports/tdx_clipped/shapefiles/river_network
 river_network_shp_name              | MX_23003_river_network.shp
 river_network_shp_segid             | COMID
 river_network_shp_downsegid         | NextDownID
@@ -40,8 +40,8 @@ river_network_shp_length            | length_m
 # Shapefile settings - mizuRoute routing-basin file
 # =====================================================================
 
-river_basin_shp_path                | /work/comphyd_lab/share/dataset_develop/camels_mx/basin_delineation/outputs/MX_23003/cwarhm_exports/tdx_clipped/shapefiles/catchment
-river_basin_shp_name                | MX_23003_catchment.shp
+river_basin_shp_path                | /project/6079554/share/camels-mx/basin_delineation/MX_23003/cwarhm_exports/tdx_clipped/shapefiles/river_basins
+river_basin_shp_name                | MX_23003_river_basins.shp
 river_basin_shp_rm_hruid            | COMID
 river_basin_shp_area                | area
 river_basin_shp_hru_to_seg          | hru_to_seg
@@ -83,19 +83,19 @@ exe_name_mizuroute          | mizuroute.exe
 forcing_raw_time            | 1950,2019
 
 # LAT_MAX/LON_MIN/LAT_MIN/LON_MAX
-forcing_raw_space                   | 15.380722/-92.574278/14.368389/-91.870611
+forcing_raw_space                   | 15.380722/-92.522639/14.469306/-91.870611
 
 forcing_time_step_size      | 3600
 forcing_measurement_height  | 3
 
-# Shared ARC forcing archives.
-forcing_emearth_path        | /work/comphyd_lab/data/meteorological-data/EM_Earth_v1/deterministic_hourly
+# Shared FIR forcing archives.
+forcing_emearth_path        | /project/rrg-alpie/data/meteorological-data/EM_Earth_v1/deterministic_hourly
 
 # EM-Earth precipitation source variable.
 # Valid options: prcp, prcp_corrected.
 # Downstream SUMMA variable remains pptrate.
-forcing_emearth_precip              | prcp
-forcing_era5_path           | /work/comphyd_lab/data/meteorological-data/era5
+forcing_emearth_precip              | prcp_corrected
+forcing_era5_path           | /project/rrg-alpie/data/meteorological-data/era5
 
 # Forcing-grid shapefiles used for EASYMORE.
 forcing_shape_path          | default
@@ -142,9 +142,9 @@ parameter_dem_tif_name      | elevation.tif
 
 parameter_soil_hydro_ID     | 1361509511e44adfba814f6950c6e742
 
-parameter_soil_raw_path             | /work/comphyd_lab/data/geospatial-data/soil_classes
+parameter_soil_raw_path             | /project/6102189/data/geospatial-data/soil_classes
 
-# Shared ARC soil-class product.
+# Shared FIR soil-class product.
 parameter_soil_domain_path          | default
 parameter_soil_tif_name     | soil_classes.tif
 
@@ -156,8 +156,8 @@ parameter_soil_tif_name     | soil_classes.tif
 parameter_land_list_path    | default
 parameter_land_list_name    | daac_mcd12q1_data_links.txt
 
-# Shared ARC MODIS MCD12Q1.061 collection.
-parameter_land_raw_path     | /work/comphyd_lab/data/geospatial-data/MODIS/MCD12Q1.061/2022.01.01
+# Shared FIR MODIS MCD12Q1.061 collection.
+parameter_land_raw_path     | /project/rrg-alpie/data/geospatial-data/MODIS/MCD12Q1.061/2022.01.01
 
 parameter_land_vrt1_path    | default
 parameter_land_vrt2_path    | default
@@ -256,75 +256,36 @@ settings_mizu_make_outlet           | n/a
 
 visualization_folder        | default
 
-- CWARHM_data
-   |
-   |_ domain_BowAtBanff
-   |   |
-   |   |_ forcing
-   |   |   |_ 0_geopotential
-   |   |   |_ 1_raw_data
-   |   |   |_ 2_merged_data
-   |   |   |_ 3_basin_averaged_data
-   |   |   |_ 4_SUMMA_input
-   |   |
-   |   |_ parameters
-   |   |   |_ soilclass
-   |   |   |   |_ 1_soil_classes_global
-   |   |   |   |_ 2_soil_classes_domain
-   |   |   |   
-   |   |   |_ landclass
-   |   |   |   |_ 1_MODIS_raw_data
-   |   |   |   |_ 2_vrt_native_crs
-   |   |   |   |_ 3_vrt_epsg_4326
-   |   |   |   |_ 4_domain_vrt_epsg_4326
-   |   |   |   |_ 5_multiband_domain_vrt_epsg_4326
-   |   |   |   |_ 6_tif_multiband
-   |   |   |   |_ 7_mode_land_class
-   |   |   |   
-   |   |   |_ dem
-   |   |       |_ 1_MERIT_hydro_raw_data
-   |   |       |_ 2_MERIT_hydro_unpacked_data
-   |   |       |_ 3_vrt
-   |   |       |_ 4_domain_vrt
-   |   |       |_ 5_elevation
-   |   |
-   |   |_ settings
-   |   |   |_ mizuRoute
-   |   |   |_ SUMMA
-   |   |
-   |   |_ shapefiles
-   |   |   |_ catchment
-   |   |   |_ catchment_intersection
-   |   |   |   |_ with_dem
-   |   |   |   |_ with_forcing
-   |   |   |   |_ with_soil
-   |   |   |   |_ with_veg
-   |   |   |_ forcing
-   |   |   |_ river_basins
-   |   |   |_ river_network
-   |   |
-   |   |_ simulations
-   |   |   |_run1
-   |   |   |  |_ 0_settings_backup
-   |   |   |  |   |_ summa
-   |   |   |  |   |_ mizuRoute
-   |   |   |  |_ summa
-   |   |   |  |   |_run_settings
-   |   |   |  |   |_SUMMA_logs
-   |   |   |  |_ mizuRoute
-   |   |   |  |   |_run_settings
-   |   |   |  |   |_mizuRoute_logs
-   |   |   |_run2
-   |   |      |_ ...
-   |   |
-   |   |_ visualization
-   |
-   |_ domain_global
-   |   |_ ...
-   |
-   |_ domain_northAmerica
-   |   |_ ...
-   |
-   |_ installs
-       |_ mizuRoute
-       |_ SUMMA
+# =====================================================================
+# STEP 11 - Additional spatial attributes
+# =====================================================================
+attribute_processing_mode                                            | distributed
+attribute_include_worldclim                                          | yes
+attribute_resume_existing                                            | yes
+attribute_output_path                                                | default
+attribute_lumped_output_path                                         | default
+attribute_metadata_file                                              | default
+attribute_terrain_raw_dir                                            | /project/rrg-alpie/data/geospatial-data/MERIT-Hydro/elv
+attribute_terrain_source                                             | default
+attribute_soilgrids_raw_dir                                          | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/soilgrids
+attribute_soilgrids_source                                           | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/soilgrids/raw
+attribute_pelletier_raw_dir                                          | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/pelletier/raw
+attribute_pelletier_layer_soil_thickness                             | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/pelletier/raw/upland_hill-slope_soil_thickness.tif
+attribute_pelletier_layer_regolith_thickness                         | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/pelletier/raw/upland_hill-slope_regolith_thickness.tif
+attribute_pelletier_layer_sedimentary_deposit_thickness              | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/pelletier/raw/upland_valley-bottom_and_lowland_sedimentary_deposit_thickness.tif
+attribute_pelletier_layer_average_soil_and_sedimentary_deposit_thickness | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/pelletier/raw/average_soil_and_sedimentary-deposit_thickness.tif
+attribute_pelletier_source                                           | default
+attribute_glhymps_raw_dir                                            | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/glhymps
+attribute_glhymps_source                                             | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/glhymps/raw/glhymps.shp
+attribute_hydrolakes_raw_dir                                         | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/hydrolakes
+attribute_hydrolakes_source                                          | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/hydrolakes/raw/HydroLAKES_polys_v10_NorthAmerica.shp
+attribute_forest_height_raw_dir                                      | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/forest_height
+attribute_forest_height_source                                       | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/forest_height/raw
+attribute_glclu2019_raw_dir                                          | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/glclu2019
+attribute_glclu2019_source                                           | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/glclu2019/raw/glclu2019_map.tif
+attribute_lgrip30_raw_dir                                            | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/lgrip30/raw
+attribute_lgrip30_source                                             | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/lgrip30/raw/lgrip30_agriculture.tif
+attribute_lai_raw_dir                                                | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/lai/monthly_average_2013_2023/monthly_lai_with_water_mask
+attribute_lai_source                                                 | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/lai/monthly_average_2013_2023/monthly_lai_with_water_mask
+attribute_worldclim_raw_dir                                          | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/worldclim
+attribute_worldclim_source                                           | /home/armanhad/projects/rrg-mclark/datasets/NorthAmerica_geospatial/worldclim
