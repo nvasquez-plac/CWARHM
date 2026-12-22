@@ -392,7 +392,8 @@ for product, cfg in PRODUCTS.items():
     print(f"Remap output    : {remap_dir}")
     print(f"Forcing output  : {output_dir}")
 
-    esmr = easymore.easymore()
+    # Support the current class name and older EASYMORE installations.
+    esmr = (getattr(easymore, "Easymore", None) or easymore.easymore)()
 
     esmr.case_name = case_name
 

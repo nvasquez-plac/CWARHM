@@ -36,7 +36,10 @@ CWARHM_ROOT = SCRIPT_DIR.parent.parent
 #MERIT_ARCHIVE = Path("/work/comphyd_lab/data/geospatial-data/MERIT-Hydro/elv")
 
 # on FIR
-MERIT_ARCHIVE = Path("/project/rrg-alpie/data/geospatial-data/MERIT-Hydro/elv")
+MERIT_ARCHIVE = Path(os.environ.get(
+    "NWAM_MERIT_ARCHIVE",
+    "/project/rrg-alpie/data/geospatial-data/MERIT-Hydro/elv"
+))
 
 # ============================================================
 # CONTROL FILE

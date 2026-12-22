@@ -863,7 +863,8 @@ def remap_month(
     # EASYMORE
     # --------------------------------------------------------
 
-    esmr = easymore.easymore()
+    # Support the current class name and older EASYMORE installations.
+    esmr = (getattr(easymore, "Easymore", None) or easymore.easymore)()
 
 
     esmr.case_name = (

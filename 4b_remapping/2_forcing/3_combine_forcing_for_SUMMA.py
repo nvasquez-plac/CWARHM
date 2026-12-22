@@ -308,6 +308,19 @@ emearth_case = (
 )
 
 
+def remapped_month_file(directory, case_name, product, ym):
+    """Resolve legacy names or EASYMORE's timestamp-based output filename."""
+    legacy = directory / f"{case_name}_remapped_{product}_SUMMA_{ym}.nc"
+    if legacy.is_file():
+        return legacy
+    prepared = make_default_path(
+        f"forcing/1_raw_data/{product}_prepared/{product}_SUMMA_{ym}.nc"
+    )
+    with xr.open_dataset(prepared) as source:
+        timestamp = str(source["time"].values[0])[:19].replace("T", "-").replace(":", "-")
+    return directory / f"{case_name}_remapped_{timestamp}.nc"
+
+
 def get_month_files(year, month):
 
     ym = (
@@ -315,22 +328,8 @@ def get_month_files(year, month):
     )
 
 
-    era5_file = (
-        era5_dir
-        / (
-            f"{era5_case}_remapped_"
-            f"ERA5_SUMMA_{ym}.nc"
-        )
-    )
-
-
-    emearth_file = (
-        emearth_dir
-        / (
-            f"{emearth_case}_remapped_"
-            f"EM_Earth_SUMMA_{ym}.nc"
-        )
-    )
+    era5_file = remapped_month_file(era5_dir, era5_case, "ERA5", ym)
+    emearth_file = remapped_month_file(emearth_dir, emearth_case, "EM_Earth", ym)
 
 
     output_file = (

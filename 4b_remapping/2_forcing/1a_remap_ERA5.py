@@ -798,7 +798,7 @@ print(
 # EASYMORE SETUP
 # ============================================================
 
-esmr = easymore.easymore()
+esmr = (getattr(easymore, "Easymore", None) or easymore.easymore)()
 
 
 esmr.author_name = (
