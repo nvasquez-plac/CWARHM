@@ -1,3 +1,55 @@
+# All six SA catchments in each figure
+
+From the repository root on ARC, submit:
+
+```bash
+sbatch jobSubmission/plot_SA_all_basins.sh
+```
+
+This runs `plot_sa_all_basins.py` using the shared NWAM environment. Defaults are
+job `52273818`, all six SA test stations, and the full January 2000–December 2001
+period. No Jupyter session is needed. The script requires completed preprocessing
+products for every selected station and month.
+
+It saves **12 PNGs**, each with six rows (one per catchment) and two comparison
+columns: catchments/rivers, ERA5/EM-Earth grids, three geospatial raster/HRU
+comparisons, and seven meteorological source-grid/SUMMA-ready HRU comparisons.
+Each meteorological or geospatial variable uses one color scale across all six
+catchments.
+
+| Meteorological figure | Period summary and displayed units |
+| --- | --- |
+| `met_pptrate.png` | Total precipitation, mm |
+| `met_airtemp.png` | Mean air temperature, °C |
+| `met_airpres.png` | Mean air pressure, kPa |
+| `met_spechum.png` | Mean specific humidity, g/kg |
+| `met_windspd.png` | Mean wind speed, m/s |
+| `met_SWRadAtm.png` | Mean downward shortwave radiation, W/m² |
+| `met_LWRadAtm.png` | Mean downward longwave radiation, W/m² |
+
+Precipitation rates are integrated over all hourly steps. Other meteorological
+means are weighted by time steps, so unequal month lengths are handled correctly.
+HRU data are joined by ID; the script rejects missing/shifted time steps, changing
+source-grid coordinates, and non-finite final SUMMA forcing. Missing source values
+are preserved rather than filled by the plotting script. A JSON manifest records
+the controls, period, HRU counts, displayed units/ranges, and generated PNGs.
+
+Default output:
+`outputs/v02_test/runs/job_52273818/visualization/all_basins_200001_200112/`
+
+For just January 2000:
+
+```bash
+sbatch jobSubmission/plot_SA_all_basins.sh --start-month 200001 --end-month 200001
+```
+
+Use `--run-root /path/to/job_FOLDER`, `--stations ID1 ID2`, or `--output-dir /path`
+to override the defaults. The existing `NWAM_REPO` and `NWAM_ENV_PREFIX`
+environment variables configure the batch launcher. Direct invocation is also
+supported: `python 7_visualization/plot_sa_all_basins.py --help`.
+
+Regression checks: `python 7_visualization/test_plot_sa_all_basins.py`.
+
 # SA preprocessing test notebooks
 
 These notebooks are configured for the successful ARC run `52273818`, station
