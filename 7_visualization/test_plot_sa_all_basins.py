@@ -5,6 +5,7 @@ Run with the NWAM Python: python 7_visualization/test_plot_sa_all_basins.py
 
 from contextlib import redirect_stdout
 import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -96,6 +97,62 @@ class WeatherSummaryTests(unittest.TestCase):
         for start, end in [("200013", "200101"), ("200102", "200101"), ("20001", "200101")]:
             with self.assertRaises(ValueError):
                 month_range(start, end)
+
+
+class LocationMapTests(unittest.TestCase):
+    def test_french_guiana_retained_in_basemap(self):
+        from shapely.geometry import Point, shape
+
+        data = json.loads((Path(__file__).parent / "assets/south_america_countries.geojson").read_text())
+        guiana = [feature for feature in data["features"] if feature["properties"]["name"] == "French Guiana"]
+        self.assertEqual(len(guiana), 1)
+        self.assertTrue(shape(guiana[0]["geometry"]).covers(Point(-53.2, 4.0)))
+
+    def test_location_only_reads_six_shapes_without_weather_or_parameters(self):
+        import geopandas as gpd
+        import matplotlib
+        import pyproj
+        from shapely.geometry import box
+        from unittest.mock import patch
+        import plot_sa_all_basins as plots
+
+        matplotlib.use("Agg")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            prefix = root / "environment"
+            (prefix / "share").mkdir(parents=True)
+            (prefix / "share/proj").symlink_to(pyproj.datadir.get_data_dir(), target_is_directory=True)
+            # Synthetic fixture positions; production locations always come from shapefiles.
+            centers = [(-68., -35.), (-63., -9.), (-70.2, -33.3), (-74., 5.), (-53.2, 4.), (-69.5, -15.)]
+            for site, (lon, lat) in zip(plots.STATIONS, centers):
+                domain = root / f"domain_{site}"
+                controls = domain / "_job_controls"
+                controls.mkdir(parents=True)
+                shapes = domain / "shapefiles/catchment"
+                shapes.mkdir(parents=True)
+                name = f"{site}_catchment.shp"
+                gpd.GeoDataFrame({"HRU_ID": [1]}, geometry=[box(lon - .1, lat - .1, lon + .1, lat + .1)], crs=4326).to_file(shapes / name)
+                (controls / f"control_{site}.txt").write_text(f"root_path | {root}\ndomain_name | {site}\ncatchment_shp_name | {name}\n")
+            output = root / "figures"
+            output.mkdir()
+            existing_manifest = output / "figure_manifest.json"
+            existing_manifest.write_text('{"previous_figures": true}\n')
+            original_save = plots.save
+
+            def checked_save(figure, path, dpi):
+                self.assertEqual(len(figure.axes), 7)
+                expected = [f"{index + 1}. {site}" for index, site in enumerate(plots.STATIONS)]
+                self.assertEqual([ax.get_title() for ax in figure.axes[1:]], expected)
+                self.assertEqual([text.get_text() for text in figure.axes[0].get_legend().get_texts()], expected)
+                original_save(figure, path, dpi)
+
+            argv = ["plot_sa_all_basins.py", "--run-root", str(root), "--env-prefix", str(prefix),
+                    "--output-dir", str(output), "--location-only", "--dpi", "40"]
+            with patch("sys.argv", argv), patch.object(plots, "save", side_effect=checked_save), redirect_stdout(io.StringIO()):
+                plots.main()
+            self.assertGreater((output / "south_america_catchment_locations.png").stat().st_size, 1000)
+            self.assertEqual(json.loads(existing_manifest.read_text()), {"previous_figures": True})
+            self.assertEqual(json.loads((output / "location_map_manifest.json").read_text())["stations"], plots.STATIONS)
 
 
 if __name__ == "__main__":

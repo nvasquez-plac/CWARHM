@@ -164,6 +164,77 @@ def save(figure, path, dpi):
     print(f"Saved: {path}", flush=True)
 
 
+def plot_location(basins, output, dpi):
+    """Continental context plus one detailed panel per prepared catchment."""
+    import geopandas as gpd
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.ticker import MaxNLocator
+
+    countries = gpd.read_file(Path(__file__).parent / "assets/south_america_countries.geojson").to_crs(4326)
+    rows = max(3, (len(basins) + 1) // 2)
+    figure = plt.figure(figsize=(16, max(11, rows * 3.6)), constrained_layout=True)
+    grid = figure.add_gridspec(rows, 4, width_ratios=[1.3, 1.3, 1, 1])
+    overview = figure.add_subplot(grid[:, :2])
+    overview.set_facecolor("#eaf3f8")
+    countries.plot(ax=overview, color="#eeeae0", edgecolor="#9a9994", linewidth=0.55)
+    # Country names give geographic context; omit the small neighboring islands.
+    north_labels = {"Guyana": (-59, 8), "Suriname": (-54, 10), "French Guiana": (-44, 3)}
+    for _, country in countries.iterrows():
+        if country["name"] not in {"Panama", "Costa Rica", "Nicaragua", "Honduras", "Trinidad and Tobago", "Falkland Islands"}:
+            point = country.geometry.representative_point()
+            name = country["name"]
+            if name in north_labels:
+                overview.annotate(name, (point.x, point.y), xytext=north_labels[name], fontsize=7,
+                                  ha="center", color="#66645e", fontstyle="italic", zorder=2,
+                                  arrowprops={"arrowstyle": "-", "color": "#99978e", "linewidth": 0.5})
+            else:
+                x, y = (-75, -40) if name == "Chile" else (point.x, point.y)
+                overview.text(x, y, name, ha="center", va="center", color="#66645e", fontsize=7, fontstyle="italic", zorder=2)
+    colors = plt.get_cmap("tab10", max(1, len(basins)))
+    handles = []
+    for index, basin in enumerate(basins):
+        run, catchment = basin["run"], basin["catchment"].to_crs(4326)
+        whole = catchment[["geometry"]].dissolve()
+        if whole.empty or whole.geometry.iloc[0].is_empty:
+            raise ValueError(f"Empty catchment geometry: {run.site}")
+        color = colors(index)
+        point = whole.geometry.iloc[0].representative_point()
+        whole.plot(ax=overview, facecolor=color, edgecolor=color, linewidth=1.2, alpha=0.8, zorder=3)
+        overview.scatter(point.x, point.y, s=38, c=[color], edgecolors="white", linewidths=0.7, zorder=4)
+        offset = (-18, 12) if index % 3 == 2 else (12, -18 if index % 3 == 0 else 10)
+        overview.annotate(str(index + 1), (point.x, point.y), xytext=offset,
+                          textcoords="offset points", fontsize=9, weight="bold", color=color,
+                          bbox={"facecolor": "white", "edgecolor": color, "boxstyle": "round,pad=0.2", "alpha": 0.95},
+                          arrowprops={"arrowstyle": "-", "color": color}, zorder=5)
+        handles.append(Line2D([0], [0], marker="o", color="none", markerfacecolor=color,
+                              markeredgecolor="white", markersize=8, label=f"{index + 1}. {run.site}"))
+        detail = figure.add_subplot(grid[index // 2, 2 + index % 2])
+        whole.plot(ax=detail, facecolor=color, edgecolor=color, alpha=0.25)
+        catchment.boundary.plot(ax=detail, color="#555555", linewidth=0.35)
+        whole.boundary.plot(ax=detail, color=color, linewidth=1.4)
+        xmin, ymin, xmax, ymax = whole.total_bounds
+        padx, pady = max((xmax - xmin) * 0.12, 0.01), max((ymax - ymin) * 0.12, 0.01)
+        detail.set_xlim(xmin - padx, xmax + padx)
+        detail.set_ylim(ymin - pady, ymax + pady)
+        detail.set_title(f"{index + 1}. {run.site}", fontsize=10, color=color, weight="bold")
+        detail.xaxis.set_major_locator(MaxNLocator(3))
+        detail.yaxis.set_major_locator(MaxNLocator(3))
+        detail.grid(alpha=0.15)
+        label_axes([detail])
+    overview.set_xlim(-85, -30)
+    overview.set_ylim(-58, 14)
+    overview.set_title("Catchment locations in South America", fontsize=15)
+    overview.legend(handles=handles, loc="lower left", framealpha=0.95, fontsize=9)
+    overview.grid(alpha=0.2, linestyle=":")
+    label_axes([overview])
+    figure.suptitle("South America test catchments — locations and basin detail", fontsize=16)
+    figure.supxlabel("Markers locate an interior point of each catchment; detail panels show prepared HRU boundaries.\nBasemap: Natural Earth 1:110m v5.1.2 (public domain).", fontsize=9)
+    path = output / "south_america_catchment_locations.png"
+    save(figure, path, dpi)
+    return path
+
+
 def plot_catchments(basins, output, dpi):
     import geopandas as gpd
 
@@ -271,6 +342,7 @@ def main():
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--env-prefix", type=Path, default=Path("/work/comphyd_lab/users/nvasquez/envs/nwam"))
     parser.add_argument("--dpi", type=int, default=150)
+    parser.add_argument("--location-only", action="store_true", help="Only plot the South America locator map; no forcing or parameter files needed")
     args = parser.parse_args()
     months = month_range(args.start_month, args.end_month)
     if args.dpi <= 0 or len(set(args.stations)) != len(args.stations):
@@ -290,7 +362,11 @@ def main():
     for run, site in zip(runs, args.stations):
         if run.site != site or run.domain.resolve() != (args.run_root / f"domain_{site}").resolve():
             raise ValueError(f"Control does not point to the selected job/station: {run.control_file}")
-        files = [run.shapefile(kind) for kind in ("catchment", "river_basins", "river_network")]
+        files = [run.shapefile("catchment")]
+        if args.location_only:
+            missing += [str(path) for path in files if not path.is_file()]
+            continue
+        files += [run.shapefile(kind) for kind in ("river_basins", "river_network")]
         files += [run.path("forcing_shape_path", "shapefiles/forcing") / run.settings.get(key, default)
                   for key, default in [("forcing_era5_shape_name", "ERA5_grid.shp"), ("forcing_emearth_shape_name", "EM_Earth_grid.shp")]]
         files += [raster_path(run, spec) for spec in GEOSPATIAL.values()]
@@ -299,6 +375,21 @@ def main():
         missing += [str(path) for path in files if not path.is_file()]
     if missing:
         raise FileNotFoundError("Missing required preprocessing products:\n" + "\n".join(missing))
+    basemap = Path(__file__).parent / "assets/south_america_countries.geojson"
+    if not basemap.is_file():
+        raise FileNotFoundError(f"Bundled country basemap missing: {basemap}")
+    output = args.output_dir or args.run_root / "visualization" / f"all_basins_{args.start_month}_{args.end_month}"
+    output.mkdir(parents=True, exist_ok=True)
+    if args.location_only:
+        basins = [{"run": run, "catchment": gpd.read_file(run.shapefile("catchment")).to_crs(4326)} for run in runs]
+        path = plot_location(basins, output, args.dpi)
+        (output / "location_map_manifest.json").write_text(json.dumps({
+            "run_root": str(args.run_root), "stations": args.stations, "figure": str(path),
+            "basemap": "Natural Earth 110m Admin 0 Countries v5.1.2, public domain",
+            "catchments": [str(run.shapefile("catchment")) for run in runs],
+        }, indent=2) + "\n")
+        print(f"DONE: location map for {len(basins)} catchments; output {output}", flush=True)
+        return
     basins = []
     summary = []
     for run in runs:
@@ -314,9 +405,7 @@ def main():
         basins.append({"run": run, "catchment": catchment, "weather": weather})
         summary.append({"station": run.site, "control": str(run.control_file), "hrus": len(catchment), "time_steps": samples,
                         "weather_ranges": {variable: [float(data["hru"].min()), float(data["hru"].max())] for variable, data in weather.items()}})
-    output = args.output_dir or args.run_root / "visualization" / f"all_basins_{args.start_month}_{args.end_month}"
-    output.mkdir(parents=True, exist_ok=True)
-    figures = [plot_catchments(basins, output, args.dpi), plot_grids(basins, output, args.dpi)]
+    figures = [plot_location(basins, output, args.dpi), plot_catchments(basins, output, args.dpi), plot_grids(basins, output, args.dpi)]
     period = f"{args.start_month[:4]}-{args.start_month[4:]} to {args.end_month[:4]}-{args.end_month[4:]}"
     figures += [plot_weather(basins, variable, output, period, args.dpi) for variable in WEATHER]
     figures += [plot_geospatial(basins, variable, output, args.dpi) for variable in GEOSPATIAL]

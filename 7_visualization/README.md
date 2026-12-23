@@ -11,9 +11,10 @@ job `52273818`, all six SA test stations, and the full January 2000–December 2
 period. No Jupyter session is needed. The script requires completed preprocessing
 products for every selected station and month.
 
-It saves **12 PNGs**, each with six rows (one per catchment) and two comparison
-columns: catchments/rivers, ERA5/EM-Earth grids, three geospatial raster/HRU
-comparisons, and seven meteorological source-grid/SUMMA-ready HRU comparisons.
+It saves **13 PNGs**: a South America locator map plus 12 comparison figures.
+The comparison figures each have six rows (one per catchment) and two columns:
+catchments/rivers, ERA5/EM-Earth grids, three geospatial raster/HRU comparisons,
+and seven meteorological source-grid/SUMMA-ready HRU comparisons.
 Each meteorological or geospatial variable uses one color scale across all six
 catchments.
 
@@ -36,6 +37,23 @@ the controls, period, HRU counts, displayed units/ranges, and generated PNGs.
 
 Default output:
 `outputs/v02_test/runs/job_52273818/visualization/all_basins_200001_200112/`
+
+The locator map, `south_america_catchment_locations.png`, outlines the catchments
+on a continental country basemap and includes six enlarged basin panels with HRU
+boundaries. Colors and numbers connect each location, detail panel, and station
+ID. Markers identify interior points of the polygons. The bundled public-domain
+Natural Earth basemap includes French Guiana and needs no runtime internet
+connection; source and license details are in [assets/README.md](assets/README.md).
+
+To create **only the location map**, using the job's controls and prepared
+catchment shapefiles without reading meteorological or parameter products:
+
+```bash
+sbatch jobSubmission/plot_SA_all_basins.sh --location-only
+```
+
+This adds a `location_map_manifest.json` and preserves the previous full plotting
+manifest. The full plotting job also includes the locator map automatically.
 
 For just January 2000:
 
