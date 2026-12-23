@@ -6,7 +6,7 @@
 # Distributed NAWM-CWARHM source workflow for the six SA test stations.
 # One station: sbatch jobSubmission/run_basin_nawm_SA_test.sh CL_05722002
 # All six: sbatch --array=0-5%1 jobSubmission/run_basin_nawm_SA_test.sh
-# Dates come from each base control. Every submission creates fresh products.
+# SA test period: 2000-2001. Every submission creates fresh products.
 set -euo pipefail
 STATIONS=(AR_12206 BR_14310000 CL_05722002 CO_51027020 GF_9104000101 PE_1178)
 if [[ $# -eq 1 ]]; then
@@ -43,9 +43,8 @@ for line in text.splitlines():
         settings[key.strip()] = value.split('#', 1)[0].strip()
 if settings['domain_name'] != sys.argv[2]:
     raise SystemExit('Station ID does not match control domain_name')
-first, last = map(int, settings['forcing_raw_time'].split(','))
-if not 1 <= first <= last <= 9999:
-    raise SystemExit('Invalid forcing_raw_time')
+# Apply the test period even when the base controls still contain older dates.
+first, last = 2000, 2001
 original_root = Path(settings['root_path'])
 if not original_root.is_absolute():
     raise SystemExit('root_path must be absolute')
@@ -63,6 +62,12 @@ for line in text.splitlines(keepends=True):
         new_value = None
         if key == 'root_path':
             new_value = str(root)
+        elif key == 'forcing_raw_time':
+            new_value = f'{first},{last}'
+        elif key == 'experiment_time_start':
+            new_value = f'{first}-01-01 00:00'
+        elif key == 'experiment_time_end':
+            new_value = f'{last}-12-31 23:00'
         elif key == 'river_basin_shp_name' and settings['river_basin_needs_remap'] == 'no':
             # Stage 00 prepares the routing attributes on the catchment polygons.
             new_value = settings['catchment_shp_name']

@@ -79,8 +79,8 @@ exe_name_mizuroute          | mizuroute.exe
 # Forcing settings
 # =====================================================================
 
-# Shared forcing archive coverage.
-forcing_raw_time            | 1980,2019
+# SA test forcing period (inclusive).
+forcing_raw_time            | 2000,2001
 
 # LAT_MAX/LON_MIN/LAT_MIN/LON_MAX
 forcing_raw_space            | 47.887917/-69.514583/47.144583/-68.899583
