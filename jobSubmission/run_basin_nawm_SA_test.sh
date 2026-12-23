@@ -129,7 +129,14 @@ one_month() {
   ) > "$L/$YM.log" 2>&1
   echo "ok   $YM"
 }
+# Check preparation, remapping, and combination before launching every month.
+step "check first complete forcing month"
 export -f one_month; export SITE R C D PY
+if ! bash -c 'one_month "$@"' _ "$START_YEAR" 1; then
+  echo "First forcing month failed; see $D/_workflow_log/months/${START_YEAR}01.log" >&2
+  tail -n 80 "$D/_workflow_log/months/${START_YEAR}01.log" >&2
+  exit 1
+fi
 for Y in $(seq "$START_YEAR" "$END_YEAR"); do for M in $(seq 1 12); do echo $Y $M; done; done | xargs -P $NPAR -n 2 bash -c 'one_month "$@"' _
 N=$(ls $D/forcing/4_SUMMA_input/NWAM_SUMMA_forcing_*.nc | wc -l)
 echo "monthly forcing files: $N of $EXPECTED_MONTHS"; [ "$N" -eq "$EXPECTED_MONTHS" ] || exit 1

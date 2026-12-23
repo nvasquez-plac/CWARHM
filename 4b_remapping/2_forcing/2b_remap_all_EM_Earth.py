@@ -517,10 +517,14 @@ case_name = (
 )
 
 
+# EASYMORE versions save either a plain name or a name with a mapping hash.
 remap_files = sorted(
-    remap_dir.glob(
-        f"{case_name}_remapping.csv"
+    path
+    for pattern in (
+        f"{case_name}_remapping.csv",
+        f"{case_name}_remapping_file_*.csv",
     )
+    for path in remap_dir.glob(pattern)
 )
 
 
@@ -776,24 +780,27 @@ def remap_month(
     )
 
 
-    # EASYMORE names outputs using the first source timestamp.
-    with xr.open_dataset(forcing_file) as source_ds:
-        first_time = source_ds["time"].values[0]
-
-    timestamp = str(first_time)[:19].replace("T", "-").replace(":", "-")
-
-    expected_output = (
-        output_dir
-        / f"{case_name}_remapped_{timestamp}.nc"
-    )
-
-
     if not forcing_file.exists():
 
         raise FileNotFoundError(
             "Prepared EM-Earth forcing file not found:\n"
             f"{forcing_file}"
         )
+
+
+    # EASYMORE versions use either the source basename or its first timestamp.
+    with xr.open_dataset(forcing_file) as source_ds:
+        first_time = source_ds["time"].values[0]
+
+    timestamp = str(first_time)[:19].replace("T", "-").replace(":", "-")
+    output_candidates = (
+        output_dir / f"{case_name}_remapped_{forcing_file.name}",
+        output_dir / f"{case_name}_remapped_{timestamp}.nc",
+    )
+    expected_output = next(
+        (path for path in output_candidates if path.exists()),
+        output_candidates[0],
+    )
 
 
     print()
@@ -1030,6 +1037,11 @@ def remap_month(
 
 
     esmr.nc_remapper()
+
+    expected_output = next(
+        (path for path in output_candidates if path.exists()),
+        output_candidates[0],
+    )
 
 
     # ========================================================
