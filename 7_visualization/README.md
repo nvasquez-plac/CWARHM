@@ -1,3 +1,25 @@
+# SA preprocessing test notebooks
+
+These notebooks are configured for the successful ARC run `52273818`, station
+`AR_12206`, using `/work/comphyd_lab/users/ingridpetry/CWARHM`.
+
+| Notebook | Figure |
+| --- | --- |
+| `SA_1_catchments_and_rivers.ipynb` | Prepared HRUs, GRUs, routing basins, and rivers |
+| `SA_2_forcing_grids.ipynb` | Actual ERA5 and EM-Earth grid polygons and domain bounding box |
+| `SA_3_precipitation_grid_vs_HRU.ipynb` | Accumulated January 2000 precipitation before and after remapping |
+| `SA_5_geospatial_parameters.ipynb` | Domain rasters and SUMMA HRU elevation, soil, and land-cover attributes |
+
+In JupyterLab, select the **NWAM** kernel and use **Restart Kernel and Run All
+Cells**. Each notebook sets PROJ before importing geospatial libraries and reads
+the job's `_job_controls` file. Figures are saved under that domain's
+`visualization/` folder. To change station, job, or month, edit `SITE`, `RUN_ID`, or
+`MONTH` in the first code cell. The preparation job must have finished for that
+station. `NWAM_REPO` can override the repository directory.
+
+These notebooks inspect preprocessing products. The original simulation plots
+below require SUMMA/mizuRoute simulation results.
+
 
 # Visualization scripts
 Scripts to produce the plots included in the paper "Community Workflows to Advance Reproducibility in Hydrologic Modeling: Separating model-agnostic and model-specific configuration steps in applications of large-domain hydrologic models". Brief description of each file is given below.
